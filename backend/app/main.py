@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.settings import settings
+from app.routes import stations
 
 # Configure logging
 logging.basicConfig(
@@ -13,8 +14,6 @@ logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
 )
 logger = logging.getLogger(__name__)
-
-# TODO: Import your routes here
 
 app = FastAPI(
     title=settings.app_name,
@@ -58,7 +57,7 @@ async def health_check():
     return {"status": "healthy"}
 
 
-# TODO: Include your routers here
+app.include_router(stations.router)
 
 
 if __name__ == "__main__":
