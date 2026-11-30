@@ -1,0 +1,22 @@
+# Node modules
+node_modules/
+
+# Build outputs
+dist/
+dist-ssr/
+
+# Editor directories
+.vscode/
+.idea/
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# Testing
+coverage/
+
+# Misc
+*.log
+.DS_Store

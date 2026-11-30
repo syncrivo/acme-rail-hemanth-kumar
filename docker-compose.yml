@@ -1,0 +1,61 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: tech_test_db
+    environment:
+      POSTGRES_USER: test_admin
+      POSTGRES_PASSWORD: Password123
+      POSTGRES_DB: tech_test_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "test_admin", "-d", "tech_test_db"]
+      interval: 5s
+      retries: 5
+      timeout: 5s
+    networks:
+      - tech_test_network
+
+  backend:
+    profiles:
+      - app
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: tech_test_backend
+    environment:
+      DATABASE_URL: postgresql+asyncpg://test_admin:Password123@db:5432/tech_test_db
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - tech_test_network
+
+  frontend:
+    profiles:
+      - app
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: tech_test_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - tech_test_network
+
+volumes:
+  db_data:
+
+networks:
+  tech_test_network:
+    driver: bridge
